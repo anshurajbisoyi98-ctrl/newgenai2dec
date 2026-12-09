@@ -19,10 +19,19 @@ before use.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-read -s GEMINI_API_KEY && export GEMINI_API_KEY
+cp .env.example .env
 ```
 
-Paste your key when prompted (input is hidden), then press Enter.
+Replace the placeholder in `.env` with your Gemini API key, then load it into
+the current terminal before running the chatbot or evaluation:
+
+```sh
+set -a
+. ./.env
+set +a
+```
+
+`.env` is ignored by Git. Keep your real key there locally and never commit it.
 
 ## Start chatting
 
@@ -38,6 +47,30 @@ files in a folder and pass its path:
 ```sh
 python rag.py ./documents
 ```
+
+The `documents/` folder includes a sample guide about generative AI. Try it
+with a question that can be answered from the guide:
+
+```sh
+python rag.py ./documents "What are the four steps in a RAG workflow?"
+```
+
+Run the three-question RAG evaluation against that guide with:
+
+```sh
+python rag_eval.py
+```
+
+The evaluation reports retrieval hit rate, answer-token coverage in retrieved
+passages (a groundedness proxy), token F1 against the reference answers (a
+correctness proxy), and generation response time. For each question it prints
+the answer, retrieved context with rank and source, relevant-context rank,
+hit@k, and reciprocal rank. The summary includes hit rate and mean reciprocal
+rank (MRR), plus per-question metric arrays in the same question order.
+Groundedness and correctness are lexical checks, not semantic judgments. By
+default, both groundedness coverage and correctness token F1 must be at least
+`0.50`; use `--min-groundedness` or `--min-token-f1` to change those
+thresholds.
 
 You can also pass a first message after the document path:
 
